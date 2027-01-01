@@ -148,11 +148,11 @@ var CFG = {
 
   /* ---------- api ---------- */
   function headers(){
-    return { "apikey": CFG.key, "Authorization": "Bearer " + CFG.key, "Content-Type": "application/json" };
+    return { "apikey": CFG.key, "Authorization": "Bearer " + CFG.key,
+             "Content-Type": "application/json", "x-hub-token": state.token || "" };
   }
   function read(since){
-    var u = CFG.url + "/rest/v1/rpc/hub_read?p_token=" + encodeURIComponent(state.token) +
-            "&p_since=" + (since||0) + "&p_limit=200";
+    var u = CFG.url + "/rest/v1/rpc/hub_read?p_since=" + (since||0) + "&p_limit=200";
     return fetch(u, { headers: headers(), cache:"no-store" }).then(function(r){
       if(!r.ok) return r.text().then(function(t){ throw new Error(t || ("HTTP " + r.status)); });
       return r.json();
@@ -161,7 +161,7 @@ var CFG = {
   function post(body){
     return fetch(CFG.url + "/rest/v1/rpc/hub_post", {
       method:"POST", headers: headers(),
-      body: JSON.stringify({ p_token: state.token, p_body: body })
+      body: JSON.stringify({ p_body: body })
     }).then(function(r){
       if(!r.ok) return r.text().then(function(t){ throw new Error(t || ("HTTP " + r.status)); });
       return r.json();
